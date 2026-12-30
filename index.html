@@ -1,36 +1,46 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Treasure Trail</title>
-<style>body{margin:0;overflow:hidden;background:#87b7d4;font-family:Georgia,serif;color:#fff}canvas{display:block}#ui{position:fixed;top:14px;width:100%;text-align:center;pointer-events:none;text-shadow:0 2px 10px #000}#t{font-size:38px;font-style:italic}#h{font-size:18px}</style></head>
-<body><canvas id=c></canvas><div id=ui><div id=t>Treasure Trail</div><div id=h>A/D move · W jump · flashlight ruins · avoid the pit · coin pedestal may be a trap</div><div id=s>Treasure 0 / 5</div></div>
+<style>body{margin:0;overflow:hidden;background:#000;font-family:Georgia,serif;color:#fff}#ui{position:fixed;top:16px;width:100%;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000;z-index:2}#t{font-size:36px;font-style:italic}</style>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script></head>
+<body><div id=ui><div id=t>Treasure Trail</div><div>WASD move · mouse look · find the coin pedestal</div><div id=s></div></div>
 <script>
-const cv=c,x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
-let keys={},p={x:80,y:300,vx:0,vy:0,face:1,on:false},cam=0,got=0,won=false;
-let plats=[[0,520,900,80],[250,430,180,24],[520,350,180,24],[800,430,200,24],[1080,330,180,24],[1350,430,220,24],[1620,320,200,24],[1900,500,500,100]];
-let treasures=[[320,390],[590,310],[880,390],[1150,290],[1700,280]].map(a=>({x:a[0],y:a[1],got:false}));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0805);scene.fog=new THREE.Fog(0x0a0805,8,42);
+const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,100);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0x665533,.55));
+const torch=new THREE.SpotLight(0xffd9a0,180,35,.55,.45);scene.add(torch);scene.add(torch.target);
+function box(x,y,z,w,h,d,c){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.95}));m.position.set(x,y,z);scene.add(m);return m}
+// stone floor + mosaic compass
+box(0,-.25,0,18,.5,70,0x6b5a43);
+let mosaic=new THREE.Mesh(new THREE.CircleGeometry(5,48),new THREE.MeshStandardMaterial({color:0xc9a86a}));mosaic.rotation.x=-Math.PI/2;mosaic.position.set(0,.02,-18);scene.add(mosaic);
+for(let i=0;i<12;i++){let a=i*Math.PI/6;box(Math.cos(a)*3.4,.05,-18+Math.sin(a)*3.4,.35,.08,2.4,0x7a2e22).rotation.y=-a}
+// corridor walls, pillars, arch
+for(let z=14;z>-34;z-=6){box(-7,3,z,2,7,1.2,0x7a6a52);box(7,3,z,2,7,1.2,0x7a6a52);box(0,6.8,z,16,1,1.2,0x5d4c36)}
+box(-8.5,3,-10,1,7,60,0x4a3b2a);box(8.5,3,-10,1,7,60,0x4a3b2a);
+// pit with gold and bones
+box(0,-.1,-6,6,.2,5,0x1a1208);for(let i=0;i<45;i++){let g=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshStandardMaterial({color:0xf5c542,metalness:.7,roughness:.3}));g.position.set((Math.random()-.5)*5,.12,-6+(Math.random()-.5)*4);scene.add(g)}
+for(let i=0;i<8;i++)box((Math.random()-.5)*4,.18,-6+(Math.random()-.5)*3,1,.12,.18,0xe8e0cc).rotation.y=Math.random()*3;
+// pedestal + coins
+box(0,.7,-18,1.4,1.4,1.4,0x8a7a5f);let coins=[];for(let i=0;i<18;i++){let c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.06,20),new THREE.MeshStandardMaterial({color:0xffd24a,metalness:.8,roughness:.25}));c.position.set((Math.random()-.5)*.8,1.5+Math.random()*.25,-18+(Math.random()-.5)*.8);scene.add(c);coins.push(c)}
+// explorer third-person
+const hero=new THREE.Group();scene.add(hero);
+function part(x,y,z,w,h,d,c){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));m.position.set(x,y,z);hero.add(m);return m}
+part(0,1.05,0,.62,.85,.36,0x2563eb);part(0,1.72,0,.42,.42,.42,0xf2c29b);part(0,1.98,0,.48,.16,.48,0x3b2a1a);part(0,1.08,.28,.5,.7,.22,0x7c4a21);
+let legL=part(-.18,.38,0,.24,.76,.28,0x263238),legR=part(.18,.38,0,.24,.76,.28,0x263238),armL=part(-.45,1.05,0,.2,.75,.24,0x2563eb),armR=part(.45,1.05,0,.2,.75,.24,0x2563eb);
+hero.position.set(0,0,12);
+let keys={},yaw=0,pitch=.18,found=false;
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function step(){p.vx=(keys['d']||keys['arrowright']?4.5:0)-(keys['a']||keys['arrowleft']?4.5:0);if(p.vx)p.face=Math.sign(p.vx);
- if((keys['w']||keys['arrowup']||keys[' '])&&p.on){p.vy=-13;p.on=false} p.vy+=.65;p.x+=p.vx;p.y+=p.vy;p.on=false;
- plats.forEach(pl=>{if(p.x+22>pl[0]&&p.x<pl[0]+pl[2]&&p.y+52>pl[1]&&p.y+52<pl[1]+34&&p.vy>=0){p.y=pl[1]-52;p.vy=0;p.on=true}});
- if(p.y>H+100){p.x=80;p.y=300;p.vy=0}
- treasures.forEach(t=>{if(!t.got&&Math.hypot(p.x+15-t.x,p.y+25-t.y)<48){t.got=true;got++;s.textContent='Treasure '+got+' / 5'}});
- if(got===5&&p.x>2050&&!won){won=true;h.textContent='Treasure chamber reached. Adventure complete.'}
- cam=Math.max(0,Math.min(p.x-W*.38,1500));
- // sky jungle cliffs
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7ec8e3');g.addColorStop(.6,'#cfe8c9');g.addColorStop(1,'#3f7a3a');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle='#5b7a52';for(let i=0;i<8;i++){let mx=i*340-cam*.35;x.beginPath();x.moveTo(mx,H*.75);x.lineTo(mx+170,H*.28);x.lineTo(mx+340,H*.75);x.fill()}
- x.save();x.translate(-cam,0);
- plats.forEach(pl=>{x.fillStyle='#6b4a2f';x.fillRect(pl[0],pl[1],pl[2],pl[3]);x.fillStyle='#3f9142';x.fillRect(pl[0],pl[1],pl[2],12);x.fillStyle='#8a6a45';for(let i=0;i<pl[2];i+=46)x.fillRect(pl[0]+i,pl[1]+18,30,8)});
- // ruins + door
- x.fillStyle='#9a8a70';x.fillRect(1980,300,34,220);x.fillRect(2180,300,34,220);x.fillRect(1960,270,280,34);
- x.fillStyle=got===5?'#f5c542':'#4a3822';x.fillRect(2055,350,90,170);x.fillStyle='#fff';x.font='16px Georgia';x.textAlign='center';x.fillText(got===5?'OPEN':'LOCKED',2100,445);
- treasures.forEach(t=>{if(!t.got){x.fillStyle='#f5c542';x.beginPath();x.arc(t.x,t.y+Math.sin(Date.now()/300)*5,15,0,7);x.fill();x.fillStyle='#fff';x.fillText('◆',t.x,t.y+6)}});
- // explorer
- let run=Math.abs(p.vx)>0?Math.sin(Date.now()/90)*10:0;
- x.strokeStyle='#263238';x.lineWidth=8;x.beginPath();x.moveTo(p.x+15,p.y+34);x.lineTo(p.x+5+run,p.y+54);x.moveTo(p.x+15,p.y+34);x.lineTo(p.x+26-run,p.y+54);x.stroke();
- x.fillStyle='#2563eb';x.fillRect(p.x+3,p.y+14,24,26);x.fillStyle='#7c4a21';x.fillRect(p.x-4,p.y+16,9,24); // backpack
- x.strokeStyle='#2563eb';x.beginPath();x.moveTo(p.x+15,p.y+20);x.lineTo(p.x+15+p.face*24,p.y+32-run);x.stroke();
- x.fillStyle='#f2c29b';x.beginPath();x.arc(p.x+15,p.y+6,11,0,7);x.fill();x.fillStyle='#3b2a1a';x.beginPath();x.arc(p.x+15,p.y+2,11,Math.PI,0);x.fill();
- x.restore();
- // flashlight darkness like ruins corridor
- let rg=x.createRadialGradient(p.x-cam+20,p.y+20,60,p.x-cam+20,p.y+20,340);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=rg;x.fillRect(0,0,W,H);
- requestAnimationFrame(step)}step();
+addEventListener('mousemove',e=>{yaw-=e.movementX*.0025;pitch=Math.max(-.2,Math.min(.7,pitch+e.movementY*.002))});
+addEventListener('click',()=>ren.domElement.requestPointerLock&&ren.domElement.requestPointerLock());
+function tick(){requestAnimationFrame(tick);let sp=.14,dx=0,dz=0;
+ if(keys['w']){dx-=Math.sin(yaw)*sp;dz-=Math.cos(yaw)*sp} if(keys['s']){dx+=Math.sin(yaw)*sp;dz+=Math.cos(yaw)*sp}
+ if(keys['a']){dx-=Math.cos(yaw)*sp;dz+=Math.sin(yaw)*sp} if(keys['d']){dx+=Math.cos(yaw)*sp;dz-=Math.sin(yaw)*sp}
+ hero.position.x=Math.max(-6,Math.min(6,hero.position.x+dx));hero.position.z=Math.max(-30,Math.min(16,hero.position.z+dz));
+ hero.rotation.y=yaw+Math.PI;let moving=Math.abs(dx)+Math.abs(dz)>0;let sw=moving?Math.sin(Date.now()/110)*.65:0;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw;armR.rotation.x=sw;
+ // pit slow / danger
+ if(Math.abs(hero.position.x)<3&&hero.position.z>-8.5&&hero.position.z<-3.5)s.textContent='Careful, gold and bones pit';
+ else if(!found&&Math.hypot(hero.position.x,hero.position.z+18)<2.2){found=true;s.textContent='Please do not be a trap… treasure found';coins.forEach(c=>c.position.y+=1)}
+ cam.position.set(hero.position.x+Math.sin(yaw)*7,3.2+pitch*4,hero.position.z+Math.cos(yaw)*7);cam.lookAt(hero.position.x,1.4,hero.position.z-4);
+ torch.position.copy(cam.position);torch.target.position.set(hero.position.x-Math.sin(yaw)*8,1,hero.position.z-Math.cos(yaw)*8);
+ ren.render(scene,cam)}tick();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 </script></body></html>
