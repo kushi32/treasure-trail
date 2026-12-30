@@ -1,25 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
-<defs>
-<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04121d"/><stop offset=".55" stop-color="#0a2e3f"/><stop offset="1" stop-color="#0f5b6e"/></linearGradient>
-<radialGradient id="moon" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#fff7d6"/><stop offset=".55" stop-color="#e9c983"/><stop offset="1" stop-color="#b98a3e" stop-opacity="0"/></radialGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98a3e"/><stop offset=".5" stop-color="#f6dfa8"/><stop offset="1" stop-color="#b98a3e"/></linearGradient>
-</defs>
-<rect width="1200" height="320" fill="url(#sea)"/>
-<circle cx="600" cy="150" r="150" fill="url(#moon)" opacity=".55"/>
-<g fill="#fff" opacity=".85"><circle cx="120" cy="52" r="2"/><circle cx="250" cy="86" r="1.6"/><circle cx="940" cy="58" r="2"/><circle cx="1050" cy="104" r="1.5"/><circle cx="820" cy="36" r="1.4"/><circle cx="380" cy="40" r="1.5"/></g>
-<g stroke="url(#gold)" fill="none">
-<circle cx="600" cy="152" r="96" stroke-width="5"/>
-<circle cx="600" cy="152" r="76" stroke-width="1.6" opacity=".75"/>
-<circle cx="600" cy="152" r="58" stroke-width="1" opacity=".5"/>
-</g>
-<g stroke="#e9c983" stroke-width="3" stroke-linecap="round">
-<path d="M600 62v18M600 224v18M510 152h18M672 152h18M536 88l13 13M651 203l13 13M664 88l-13 13M549 203l-13 13"/>
-</g>
-<path d="M600 152 L600 94" stroke="#f6dfa8" stroke-width="7" stroke-linecap="round"/>
-<path d="M600 152 L650 180" stroke="#f6dfa8" stroke-width="7" stroke-linecap="round"/>
-<circle cx="600" cy="152" r="10" fill="#e9c983"/>
-<path d="M0 262 Q100 232 200 262 T400 262 T600 262 T800 262 T1000 262 T1200 262" fill="none" stroke="#7dd3fc" stroke-width="4" opacity=".85"/>
-<path d="M0 286 Q120 260 240 286 T480 286 T720 286 T960 286 T1200 286" fill="none" stroke="#38bdf8" stroke-width="3" opacity=".55"/>
-<text x="600" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="44" letter-spacing="6" fill="#f3ead7">THE TIDE CLOCK</text>
-<text x="600" y="308" text-anchor="middle" font-family="Georgia,serif" font-size="17" letter-spacing="4" fill="#cfe8ef" opacity=".9">SILVER AND SALT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+<rect width="1200" height="300" fill="#0b2e3f"/>
+<circle cx="600" cy="138" r="78" fill="none" stroke="#e9c983" stroke-width="5"/>
+<path d="M600 138 L600 88 M600 138 L640 160" stroke="#e9c983" stroke-width="6" stroke-linecap="round"/>
+<circle cx="600" cy="138" r="8" fill="#e9c983"/>
+<path d="M0 238 Q150 214 300 238 T600 238 T900 238 T1200 238" fill="none" stroke="#7dd3fc" stroke-width="4"/>
+<text x="600" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="40" fill="#f3ead7">The Tide Clock</text>
 </svg>
