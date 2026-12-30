@@ -2,8 +2,7 @@
 <style>body{margin:0;overflow:hidden;background:#1a1208;font-family:Georgia,serif;color:#f5e6c8}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;text-align:center}#title{font-size:42px;font-style:italic;margin-top:18px;text-shadow:0 3px 16px #000}#clue{font-size:20px}#score{font-size:18px;opacity:.9}</style></head>
 <body><canvas id=c></canvas><div id=ui><div id=title>Treasure Trail</div><div id=clue>Move your torch. Find the hidden clues.</div><div id=score>Clues 0 / 5</div></div>
 <script>
-const cv=c,x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;place()}rs();
-let mx=innerWidth/2,my=innerHeight/2,found=0,spots=[];
+const cv=c,x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;place()}let mx=innerWidth/2,my=innerHeight/2,found=0,spots=[];
 function place(){spots=[[.2,.35,'Ancient coin'],[.8,.3,'Jade idol'],[.65,.7,'Golden key'],[.3,.75,'Map fragment'],[.5,.5,'Lost treasure']].map(s=>({x:W*s[0],y:H*s[1],name:s[2],got:false}))}
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;check()});addEventListener('touchmove',e=>{mx=e.touches[0].clientX;my=e.touches[0].clientY;check()});
 function check(){spots.forEach(s=>{if(!s.got&&Math.hypot(mx-s.x,my-s.y)<55){s.got=true;found++;clue.textContent='Found: '+s.name;score.textContent='Clues '+found+' / 5';if(found===5)clue.textContent='Treasure found. Adventure complete.'}})}
@@ -18,5 +17,5 @@ function draw(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6b4a26'
  // darkness + torch
  let rg=x.createRadialGradient(mx,my,40,mx,my,260);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=rg;x.fillRect(0,0,W,H);
  x.strokeStyle='#8b5a2b';x.lineWidth=8;x.beginPath();x.moveTo(mx,my+34);x.lineTo(mx,my+6);x.stroke();x.fillStyle='#ffb347';x.beginPath();x.arc(mx,my,26+Math.sin(Date.now()/90)*3,0,7);x.fill();x.fillStyle='#fff3b0';x.beginPath();x.arc(mx,my,7,0,7);x.fill();
- requestAnimationFrame(draw)}draw();
+ requestAnimationFrame(draw)}rs();draw();
 </script></body></html>
