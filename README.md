@@ -1,5 +1,11 @@
-# Treasure Trail
+![The Tide Clock banner](assets/banner.svg)
 
-An Uncharted-inspired treasure hunt. Move your torch through ancient ruins, uncover five hidden clues, and find the lost treasure.
+# The Tide Clock
 
-Built with HTML canvas and JavaScript.
+An Uncharted-inspired temple adventure. Explore stone corridors with a flashlight, collect 5 relics, solve the tide puzzle and escape.
+
+Play: https://kushi32.github.io/treasure-trail/
+
+Controls: WASD walk, Shift run, F flashlight.
+
+Built with HTML, CSS and JavaScript.
