@@ -7,7 +7,7 @@ let mx=innerWidth/2,my=innerHeight/2,found=0,spots=[];
 function place(){spots=[[.2,.35,'Ancient coin'],[.8,.3,'Jade idol'],[.65,.7,'Golden key'],[.3,.75,'Map fragment'],[.5,.5,'Lost treasure']].map(s=>({x:W*s[0],y:H*s[1],name:s[2],got:false}))}
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;check()});addEventListener('touchmove',e=>{mx=e.touches[0].clientX;my=e.touches[0].clientY;check()});
 function check(){spots.forEach(s=>{if(!s.got&&Math.hypot(mx-s.x,my-s.y)<55){s.got=true;found++;clue.textContent='Found: '+s.name;score.textContent='Clues '+found+' / 5';if(found===5)clue.textContent='Treasure found. Adventure complete.'}})}
-function draw(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1d0e');g.addColorStop(1,'#120b05');x.fillStyle=g;x.fillRect(0,0,W,H);
+function draw(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6b4a26');g.addColorStop(1,'#2b1d0e');x.fillStyle=g;x.fillRect(0,0,W,H);
  // ruins
  x.fillStyle='#4a3822';[.08,.22,.78,.9].forEach((p,i)=>{x.fillRect(W*p,H*(.25+i*.05),46,H*.55)});x.fillRect(W*.05,H*.22,W*.9,28);
  x.fillStyle='#5d472a';for(let i=0;i<40;i++)x.fillRect((i*137)%W,H*.82+(i*29)%80,70,18);
@@ -16,7 +16,7 @@ function draw(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1d0e'
  // spots glow when near
  spots.forEach(s=>{let d=Math.hypot(mx-s.x,my-s.y);if(s.got||d<180){x.fillStyle=s.got?'#f5c542':'rgba(245,197,66,.65)';x.beginPath();x.arc(s.x,s.y,s.got?16:10,0,7);x.fill();x.fillStyle='#fff';x.font='16px Georgia';x.textAlign='center';if(s.got)x.fillText(s.name,s.x,s.y-26)}});
  // darkness + torch
- let rg=x.createRadialGradient(mx,my,40,mx,my,260);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.72)');x.fillStyle=rg;x.fillRect(0,0,W,H);
- x.strokeStyle='#8b5a2b';x.lineWidth=8;x.beginPath();x.moveTo(mx,my+34);x.lineTo(mx,my+6);x.stroke();x.fillStyle='#ffb347';x.beginPath();x.arc(mx,my,14+Math.sin(Date.now()/90)*3,0,7);x.fill();x.fillStyle='#fff3b0';x.beginPath();x.arc(mx,my,7,0,7);x.fill();
+ let rg=x.createRadialGradient(mx,my,40,mx,my,260);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+ x.strokeStyle='#8b5a2b';x.lineWidth=8;x.beginPath();x.moveTo(mx,my+34);x.lineTo(mx,my+6);x.stroke();x.fillStyle='#ffb347';x.beginPath();x.arc(mx,my,26+Math.sin(Date.now()/90)*3,0,7);x.fill();x.fillStyle='#fff3b0';x.beginPath();x.arc(mx,my,7,0,7);x.fill();
  requestAnimationFrame(draw)}draw();
 </script></body></html>
