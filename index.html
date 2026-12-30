@@ -1,21 +1,33 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Treasure Trail</title>
-<style>body{margin:0;overflow:hidden;background:#1a1208;font-family:Georgia,serif;color:#f5e6c8}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;text-align:center}#title{font-size:42px;font-style:italic;margin-top:18px;text-shadow:0 3px 16px #000}#clue{font-size:20px}#score{font-size:18px;opacity:.9}</style></head>
-<body><canvas id=c></canvas><div id=ui><div id=title>Treasure Trail</div><div id=clue>Chapter 1: Ruins · Find 5 clues, then open the treasure door</div><div id=score>Clues 0 / 5</div></div>
+<style>body{margin:0;overflow:hidden;background:#87b7d4;font-family:Georgia,serif;color:#fff}canvas{display:block}#ui{position:fixed;top:14px;width:100%;text-align:center;pointer-events:none;text-shadow:0 2px 10px #000}#t{font-size:38px;font-style:italic}#h{font-size:18px}</style></head>
+<body><canvas id=c></canvas><div id=ui><div id=t>Treasure Trail</div><div id=h>A/D move · W jump · collect 5 treasures · reach the golden door</div><div id=s>Treasure 0 / 5</div></div>
 <script>
-const cv=c,x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;place()}let mx=innerWidth/2,my=innerHeight/2,found=0,spots=[];
-function place(){spots=[[.2,.35,'Ancient coin'],[.8,.3,'Jade idol'],[.65,.7,'Golden key'],[.3,.75,'Map fragment'],[.5,.5,'Lost treasure']].map(s=>({x:W*s[0],y:H*s[1],name:s[2],got:false}))}
-addEventListener('click',e=>{if(found===5&&Math.hypot(e.clientX-W/2,e.clientY-H*.55)<90)clue.textContent='Treasure chamber open. You found the lost gold.'});addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;check()});addEventListener('touchmove',e=>{mx=e.touches[0].clientX;my=e.touches[0].clientY;check()});
-function check(){spots.forEach(s=>{if(!s.got&&Math.hypot(mx-s.x,my-s.y)<55){s.got=true;found++;clue.textContent='Found: '+s.name;score.textContent='Clues '+found+' / 5';if(found===5)clue.textContent='All clues found. Click the golden door in the centre.'}})}
-function draw(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6b4a26');g.addColorStop(1,'#2b1d0e');x.fillStyle=g;x.fillRect(0,0,W,H);
- // ruins
- x.fillStyle='#4a3822';[.08,.22,.78,.9].forEach((p,i)=>{x.fillRect(W*p,H*(.25+i*.05),46,H*.55)});x.fillRect(W*.05,H*.22,W*.9,28);
- x.fillStyle='#5d472a';for(let i=0;i<40;i++)x.fillRect((i*137)%W,H*.82+(i*29)%80,70,18);
- x.fillStyle=found===5?'#f5c542':'#3a2a16';x.fillRect(W/2-45,H*.38,90,H*.34);x.strokeStyle='#f5e6c8';x.strokeRect(W/2-45,H*.38,90,H*.34);x.fillStyle='#fff';x.font='15px Georgia';x.textAlign='center';x.fillText(found===5?'OPEN':'LOCKED',W/2,H*.56);// vines
- x.strokeStyle='#2f6b2f';x.lineWidth=4;for(let i=0;i<12;i++){x.beginPath();x.moveTo(W*i/11,0);x.quadraticCurveTo(W*i/11+40,H*.3,W*i/11-20,H*.55);x.stroke()}
- // spots glow when near
- spots.forEach(s=>{let d=Math.hypot(mx-s.x,my-s.y);if(s.got||d<180){x.fillStyle=s.got?'#f5c542':'rgba(245,197,66,.65)';x.beginPath();x.arc(s.x,s.y,s.got?16:10,0,7);x.fill();x.fillStyle='#fff';x.font='16px Georgia';x.textAlign='center';if(s.got)x.fillText(s.name,s.x,s.y-26)}});
- // darkness + torch
- let rg=x.createRadialGradient(mx,my,40,mx,my,260);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=rg;x.fillRect(0,0,W,H);
- x.strokeStyle='#8b5a2b';x.lineWidth=8;x.beginPath();x.moveTo(mx,my+34);x.lineTo(mx,my+6);x.stroke();x.fillStyle='#ffb347';x.beginPath();x.arc(mx,my,26+Math.sin(Date.now()/90)*3,0,7);x.fill();x.fillStyle='#fff3b0';x.beginPath();x.arc(mx,my,7,0,7);x.fill();
- requestAnimationFrame(draw)}rs();draw();
+const cv=c,x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+let keys={},p={x:80,y:300,vx:0,vy:0,face:1,on:false},cam=0,got=0,won=false;
+let plats=[[0,520,900,80],[250,430,180,24],[520,350,180,24],[800,430,200,24],[1080,330,180,24],[1350,430,220,24],[1620,320,200,24],[1900,500,500,100]];
+let treasures=[[320,390],[590,310],[880,390],[1150,290],[1700,280]].map(a=>({x:a[0],y:a[1],got:false}));
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function step(){p.vx=(keys['d']||keys['arrowright']?4.5:0)-(keys['a']||keys['arrowleft']?4.5:0);if(p.vx)p.face=Math.sign(p.vx);
+ if((keys['w']||keys['arrowup']||keys[' '])&&p.on){p.vy=-13;p.on=false} p.vy+=.65;p.x+=p.vx;p.y+=p.vy;p.on=false;
+ plats.forEach(pl=>{if(p.x+22>pl[0]&&p.x<pl[0]+pl[2]&&p.y+52>pl[1]&&p.y+52<pl[1]+34&&p.vy>=0){p.y=pl[1]-52;p.vy=0;p.on=true}});
+ if(p.y>H+100){p.x=80;p.y=300;p.vy=0}
+ treasures.forEach(t=>{if(!t.got&&Math.hypot(p.x+15-t.x,p.y+25-t.y)<48){t.got=true;got++;s.textContent='Treasure '+got+' / 5'}});
+ if(got===5&&p.x>2050&&!won){won=true;h.textContent='Treasure chamber reached. Adventure complete.'}
+ cam=Math.max(0,Math.min(p.x-W*.38,1500));
+ // sky jungle cliffs
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7ec8e3');g.addColorStop(.6,'#cfe8c9');g.addColorStop(1,'#3f7a3a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#5b7a52';for(let i=0;i<8;i++){let mx=i*340-cam*.35;x.beginPath();x.moveTo(mx,H*.75);x.lineTo(mx+170,H*.28);x.lineTo(mx+340,H*.75);x.fill()}
+ x.save();x.translate(-cam,0);
+ plats.forEach(pl=>{x.fillStyle='#6b4a2f';x.fillRect(pl[0],pl[1],pl[2],pl[3]);x.fillStyle='#3f9142';x.fillRect(pl[0],pl[1],pl[2],12);x.fillStyle='#8a6a45';for(let i=0;i<pl[2];i+=46)x.fillRect(pl[0]+i,pl[1]+18,30,8)});
+ // ruins + door
+ x.fillStyle='#9a8a70';x.fillRect(1980,300,34,220);x.fillRect(2180,300,34,220);x.fillRect(1960,270,280,34);
+ x.fillStyle=got===5?'#f5c542':'#4a3822';x.fillRect(2055,350,90,170);x.fillStyle='#fff';x.font='16px Georgia';x.textAlign='center';x.fillText(got===5?'OPEN':'LOCKED',2100,445);
+ treasures.forEach(t=>{if(!t.got){x.fillStyle='#f5c542';x.beginPath();x.arc(t.x,t.y+Math.sin(Date.now()/300)*5,15,0,7);x.fill();x.fillStyle='#fff';x.fillText('◆',t.x,t.y+6)}});
+ // explorer
+ let run=Math.abs(p.vx)>0?Math.sin(Date.now()/90)*10:0;
+ x.strokeStyle='#263238';x.lineWidth=8;x.beginPath();x.moveTo(p.x+15,p.y+34);x.lineTo(p.x+5+run,p.y+54);x.moveTo(p.x+15,p.y+34);x.lineTo(p.x+26-run,p.y+54);x.stroke();
+ x.fillStyle='#2563eb';x.fillRect(p.x+3,p.y+14,24,26);x.fillStyle='#7c4a21';x.fillRect(p.x-4,p.y+16,9,24); // backpack
+ x.strokeStyle='#2563eb';x.beginPath();x.moveTo(p.x+15,p.y+20);x.lineTo(p.x+15+p.face*24,p.y+32-run);x.stroke();
+ x.fillStyle='#f2c29b';x.beginPath();x.arc(p.x+15,p.y+6,11,0,7);x.fill();x.fillStyle='#3b2a1a';x.beginPath();x.arc(p.x+15,p.y+2,11,Math.PI,0);x.fill();
+ x.restore();requestAnimationFrame(step)}step();
 </script></body></html>
