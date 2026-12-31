@@ -9,3 +9,4 @@ Play: https://kushi32.github.io/treasure-trail/
 Controls: WASD walk, Shift run, F flashlight.
 
 Built with HTML, CSS and JavaScript.
+Happy exploring!
